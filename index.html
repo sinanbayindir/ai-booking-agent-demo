@@ -1,0 +1,811 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>AI Booking Agent — Demo Portal</title>
+    <meta name="description"
+        content="Migration-ready AI Booking Agent MVP for WhatsApp restaurant reservations, Google Sheets operations, lifecycle updates, and SMS confirmations." />
+    <style>
+        :root {
+            --bg: #07090d;
+            --panel: #0d1117;
+            --panel-soft: rgba(255, 255, 255, 0.04);
+            --border: rgba(255, 255, 255, 0.1);
+            --text: #ffffff;
+            --muted: rgba(255, 255, 255, 0.58);
+            --muted-soft: rgba(255, 255, 255, 0.38);
+            --accent: #34d399;
+            --accent-strong: #10b981;
+            --dark: #020617;
+            --radius: 32px;
+            --shadow: 0 30px 90px rgba(0, 0, 0, 0.35);
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            background:
+                radial-gradient(circle at top left, rgba(52, 211, 153, 0.12), transparent 34rem),
+                radial-gradient(circle at top right, rgba(59, 130, 246, 0.1), transparent 32rem),
+                var(--bg);
+            color: var(--text);
+            font-family:
+                Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont,
+                "Segoe UI", sans-serif;
+        }
+
+        a {
+            color: inherit;
+            text-decoration: none;
+        }
+
+        .page {
+            max-width: 1180px;
+            margin: 0 auto;
+            padding: 24px;
+        }
+
+        .nav {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 18px;
+            border-bottom: 1px solid var(--border);
+            padding-bottom: 20px;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .brand-mark {
+            display: grid;
+            width: 40px;
+            height: 40px;
+            place-items: center;
+            border-radius: 16px;
+            background: var(--accent);
+            color: #04110b;
+            font-size: 14px;
+            font-weight: 900;
+        }
+
+        .brand-title {
+            font-size: 14px;
+            font-weight: 700;
+            letter-spacing: -0.02em;
+        }
+
+        .brand-subtitle {
+            margin-top: 2px;
+            color: var(--muted-soft);
+            font-size: 12px;
+        }
+
+        .nav-links {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .nav-pill {
+            display: inline-flex;
+            align-items: center;
+            border: 1px solid var(--border);
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.03);
+            padding: 8px 12px;
+            color: rgba(255, 255, 255, 0.62);
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .hero {
+            display: grid;
+            grid-template-columns: 0.95fr 1.05fr;
+            gap: 24px;
+            padding: 58px 0 24px;
+        }
+
+        .panel {
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            background: var(--panel-soft);
+            box-shadow: var(--shadow);
+        }
+
+        .hero-copy {
+            display: flex;
+            min-height: 620px;
+            flex-direction: column;
+            justify-content: space-between;
+            padding: 34px;
+        }
+
+        .eyebrow {
+            display: inline-flex;
+            width: fit-content;
+            border: 1px solid rgba(52, 211, 153, 0.2);
+            border-radius: 999px;
+            background: rgba(52, 211, 153, 0.1);
+            padding: 7px 11px;
+            color: var(--accent);
+            font-size: 11px;
+            font-weight: 800;
+            letter-spacing: 0.18em;
+            text-transform: uppercase;
+        }
+
+        h1,
+        h2,
+        h3,
+        p {
+            margin: 0;
+        }
+
+        h1 {
+            margin-top: 24px;
+            max-width: 720px;
+            font-size: clamp(48px, 7vw, 78px);
+            font-weight: 650;
+            letter-spacing: -0.07em;
+            line-height: 0.92;
+        }
+
+        .hero-text {
+            margin-top: 24px;
+            max-width: 560px;
+            color: var(--muted);
+            font-size: 17px;
+            line-height: 1.75;
+        }
+
+        .hero-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-top: 30px;
+        }
+
+        .button {
+            display: inline-flex;
+            min-height: 46px;
+            align-items: center;
+            justify-content: center;
+            border-radius: 999px;
+            padding: 0 17px;
+            font-size: 13px;
+            font-weight: 800;
+        }
+
+        .button.primary {
+            background: var(--accent);
+            color: #04110b;
+        }
+
+        .button.secondary {
+            border: 1px solid var(--border);
+            background: rgba(255, 255, 255, 0.04);
+            color: rgba(255, 255, 255, 0.75);
+        }
+
+        .hero-note {
+            margin-top: 34px;
+            border-top: 1px solid var(--border);
+            padding-top: 22px;
+            color: var(--muted-soft);
+            font-size: 13px;
+            line-height: 1.7;
+        }
+
+        .demo-card {
+            display: flex;
+            min-height: 620px;
+            flex-direction: column;
+            gap: 16px;
+            background: var(--panel);
+            padding: 22px;
+        }
+
+        .conversation-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            border: 1px solid var(--border);
+            border-radius: 24px;
+            background: rgba(0, 0, 0, 0.24);
+            padding: 18px;
+        }
+
+        .conversation-title {
+            font-size: 14px;
+            font-weight: 700;
+        }
+
+        .conversation-subtitle {
+            margin-top: 4px;
+            color: var(--muted-soft);
+            font-size: 13px;
+        }
+
+        .status {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            border: 1px solid var(--border);
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.04);
+            padding: 8px 11px;
+            color: rgba(255, 255, 255, 0.65);
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        .dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 999px;
+            background: var(--accent);
+            box-shadow: 0 0 0 6px rgba(52, 211, 153, 0.1);
+        }
+
+        .chat {
+            display: flex;
+            flex: 1;
+            flex-direction: column;
+            gap: 12px;
+            overflow: hidden;
+            border: 1px solid var(--border);
+            border-radius: 24px;
+            background: rgba(0, 0, 0, 0.22);
+            padding: 18px;
+        }
+
+        .bubble {
+            max-width: 82%;
+            border-radius: 20px;
+            padding: 13px 15px;
+            font-size: 14px;
+            line-height: 1.6;
+        }
+
+        .bubble.user {
+            align-self: flex-end;
+            background: var(--accent-strong);
+            color: white;
+        }
+
+        .bubble.agent {
+            align-self: flex-start;
+            background: white;
+            color: #0d1117;
+        }
+
+        .sheet-preview {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 8px;
+            border: 1px solid var(--border);
+            border-radius: 24px;
+            background: rgba(0, 0, 0, 0.24);
+            padding: 14px;
+        }
+
+        .sheet-cell {
+            border-radius: 14px;
+            background: rgba(255, 255, 255, 0.05);
+            padding: 10px;
+            min-height: 58px;
+        }
+
+        .cell-label {
+            color: var(--muted-soft);
+            font-size: 10px;
+            font-weight: 800;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+        }
+
+        .cell-value {
+            margin-top: 6px;
+            color: rgba(255, 255, 255, 0.78);
+            font-size: 13px;
+            font-weight: 700;
+        }
+
+        section {
+            padding: 34px 0;
+        }
+
+        .section-header {
+            max-width: 760px;
+            margin-bottom: 18px;
+        }
+
+        .section-header h2 {
+            margin-top: 14px;
+            font-size: clamp(32px, 4vw, 48px);
+            font-weight: 650;
+            letter-spacing: -0.055em;
+            line-height: 1;
+        }
+
+        .section-header p {
+            margin-top: 14px;
+            color: var(--muted);
+            font-size: 16px;
+            line-height: 1.75;
+        }
+
+        .grid-3 {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 14px;
+        }
+
+        .grid-2 {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 14px;
+        }
+
+        .card {
+            border: 1px solid var(--border);
+            border-radius: 26px;
+            background: var(--panel-soft);
+            padding: 22px;
+        }
+
+        .card h3 {
+            font-size: 18px;
+            font-weight: 700;
+            letter-spacing: -0.025em;
+        }
+
+        .card p {
+            margin-top: 12px;
+            color: var(--muted);
+            font-size: 14px;
+            line-height: 1.7;
+        }
+
+        .flow {
+            display: grid;
+            grid-template-columns: repeat(6, 1fr);
+            gap: 10px;
+        }
+
+        .flow-step {
+            min-height: 146px;
+            border: 1px solid var(--border);
+            border-radius: 22px;
+            background: var(--panel-soft);
+            padding: 16px;
+        }
+
+        .step-number {
+            display: grid;
+            width: 30px;
+            height: 30px;
+            place-items: center;
+            border-radius: 12px;
+            background: var(--accent);
+            color: #04110b;
+            font-size: 12px;
+            font-weight: 900;
+        }
+
+        .flow-step strong {
+            display: block;
+            margin-top: 14px;
+            font-size: 14px;
+        }
+
+        .flow-step span {
+            display: block;
+            margin-top: 8px;
+            color: var(--muted-soft);
+            font-size: 12px;
+            line-height: 1.55;
+        }
+
+        .scenario {
+            display: grid;
+            grid-template-columns: 190px 1fr;
+            gap: 18px;
+            border: 1px solid var(--border);
+            border-radius: 26px;
+            background: var(--panel-soft);
+            padding: 20px;
+        }
+
+        .scenario+.scenario {
+            margin-top: 12px;
+        }
+
+        .scenario-label {
+            color: var(--accent);
+            font-size: 13px;
+            font-weight: 900;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+        }
+
+        .scenario h3 {
+            font-size: 19px;
+        }
+
+        .scenario p {
+            margin-top: 8px;
+            color: var(--muted);
+            font-size: 14px;
+            line-height: 1.7;
+        }
+
+        .footer {
+            margin-top: 24px;
+            border-top: 1px solid var(--border);
+            padding: 24px 0 10px;
+            color: var(--muted-soft);
+            font-size: 12px;
+            line-height: 1.8;
+        }
+
+        @media (max-width: 960px) {
+
+            .hero,
+            .grid-2,
+            .grid-3 {
+                grid-template-columns: 1fr;
+            }
+
+            .hero-copy,
+            .demo-card {
+                min-height: auto;
+            }
+
+            .flow {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .sheet-preview {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .nav-links {
+                display: none;
+            }
+        }
+
+        @media (max-width: 620px) {
+            .page {
+                padding: 18px;
+            }
+
+            .flow {
+                grid-template-columns: 1fr;
+            }
+
+            .scenario {
+                grid-template-columns: 1fr;
+            }
+
+            .sheet-preview {
+                grid-template-columns: 1fr;
+            }
+
+            h1 {
+                font-size: 48px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="page">
+        <nav class="nav">
+            <a class="brand" href="#">
+                <div class="brand-mark">AI</div>
+                <div>
+                    <div class="brand-title">AI Booking Agent</div>
+                    <div class="brand-subtitle">Migration-ready MVP demo package</div>
+                </div>
+            </a>
+
+            <div class="nav-links">
+                <a class="nav-pill" href="#flow">Flow</a>
+                <a class="nav-pill" href="#sheets">Sheets</a>
+                <a class="nav-pill" href="#demo">Demo</a>
+                <a class="nav-pill" href="#limits">Limitations</a>
+            </div>
+        </nav>
+
+        <header class="hero">
+            <section class="panel hero-copy">
+                <div>
+                    <div class="eyebrow">v1.0.0 · Working MVP</div>
+                    <h1>AI-powered WhatsApp booking for restaurants.</h1>
+                    <p class="hero-text">
+                        A restaurant booking assistant that receives natural WhatsApp
+                        messages, extracts reservation details with AI, checks
+                        availability, updates Google Sheets, and handles booking lifecycle
+                        changes.
+                    </p>
+
+                    <div class="hero-actions">
+                        <a class="button primary" href="#demo">View demo scenarios</a>
+                        <a class="button secondary" href="#architecture">See architecture</a>
+                    </div>
+                </div>
+
+                <p class="hero-note">
+                    Built as a practical MVP for small restaurants: simple enough to
+                    demonstrate live, but structured around real backend services,
+                    persistent data, and visible operational workflows.
+                </p>
+            </section>
+
+            <section class="panel demo-card">
+                <div class="conversation-header">
+                    <div>
+                        <div class="conversation-title">Live booking conversation</div>
+                        <div class="conversation-subtitle">
+                            WhatsApp-style customer interaction
+                        </div>
+                    </div>
+                    <div class="status"><span class="dot"></span> Confirmed</div>
+                </div>
+
+                <div class="chat">
+                    <div class="bubble user">
+                        Hi, I want to book a table for 2 on 2026-06-18 at 20:30. My name
+                        is Anna. Window seat please.
+                    </div>
+                    <div class="bubble agent">
+                        Your reservation is confirmed. Reservation:
+                        <strong>RES-20260618-0001</strong>. 2 guest(s) on 2026-06-18 at
+                        20:30. Table: T1.
+                    </div>
+                    <div class="bubble user">
+                        Change my reservation on 2026-06-18 at 20:30 to 21:00.
+                    </div>
+                    <div class="bubble agent">
+                        Your reservation has been updated. Reservation:
+                        <strong>RES-20260618-0001</strong>. 2 guest(s) on 2026-06-18 at
+                        21:00. Table: T1.
+                    </div>
+                </div>
+
+                <div class="sheet-preview">
+                    <div class="sheet-cell">
+                        <div class="cell-label">Code</div>
+                        <div class="cell-value">RES-20260618-0001</div>
+                    </div>
+                    <div class="sheet-cell">
+                        <div class="cell-label">Time</div>
+                        <div class="cell-value">21:00</div>
+                    </div>
+                    <div class="sheet-cell">
+                        <div class="cell-label">Status</div>
+                        <div class="cell-value">confirmed</div>
+                    </div>
+                    <div class="sheet-cell">
+                        <div class="cell-label">Source</div>
+                        <div class="cell-value">whatsapp</div>
+                    </div>
+                </div>
+            </section>
+        </header>
+
+        <section id="flow">
+            <div class="section-header">
+                <div class="eyebrow">Product flow</div>
+                <h2>From message to managed reservation.</h2>
+                <p>
+                    The product is designed around a complete operational loop, not just
+                    a chatbot response.
+                </p>
+            </div>
+
+            <div class="flow">
+                <div class="flow-step">
+                    <div class="step-number">1</div>
+                    <strong>WhatsApp</strong>
+                    <span>Customer sends a natural booking request.</span>
+                </div>
+                <div class="flow-step">
+                    <div class="step-number">2</div>
+                    <strong>AI extraction</strong>
+                    <span>Date, time, pax, notes and intent are extracted.</span>
+                </div>
+                <div class="flow-step">
+                    <div class="step-number">3</div>
+                    <strong>Availability</strong>
+                    <span>Restaurant settings and table capacity are checked.</span>
+                </div>
+                <div class="flow-step">
+                    <div class="step-number">4</div>
+                    <strong>PostgreSQL</strong>
+                    <span>Operational data is stored as source of truth.</span>
+                </div>
+                <div class="flow-step">
+                    <div class="step-number">5</div>
+                    <strong>Google Sheets</strong>
+                    <span>Restaurant staff see reservation lifecycle updates.</span>
+                </div>
+                <div class="flow-step">
+                    <div class="step-number">6</div>
+                    <strong>Confirmation</strong>
+                    <span>WhatsApp reply and SMS confirmation attempt are sent.</span>
+                </div>
+            </div>
+        </section>
+
+        <section id="sheets">
+            <div class="section-header">
+                <div class="eyebrow">Why Google Sheets</div>
+                <h2>A familiar operational interface for restaurant staff.</h2>
+                <p>
+                    Google Sheets is intentionally used as the MVP dashboard. It lets
+                    staff verify live reservations without learning a new admin panel,
+                    while PostgreSQL remains the backend source of truth.
+                </p>
+            </div>
+
+            <div class="grid-3">
+                <div class="card">
+                    <h3>Visible workflow</h3>
+                    <p>
+                        New bookings appear in a clear reservations table with customer
+                        phone, pax, date, time, status, source and notes.
+                    </p>
+                </div>
+                <div class="card">
+                    <h3>Lifecycle updates</h3>
+                    <p>
+                        Cancellations and modifications update the same row using the
+                        internal reservation ID.
+                    </p>
+                </div>
+                <div class="card">
+                    <h3>Low-friction demo</h3>
+                    <p>
+                        The restaurant can understand the value immediately without a
+                        custom admin dashboard.
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <section id="architecture">
+            <div class="section-header">
+                <div class="eyebrow">Architecture</div>
+                <h2>Backend-first, integration-ready architecture.</h2>
+            </div>
+
+            <div class="grid-3">
+                <div class="card">
+                    <h3>Channel layer</h3>
+                    <p>
+                        Twilio WhatsApp webhook receives customer messages. Twilio SMS is
+                        used for confirmation attempts.
+                    </p>
+                </div>
+                <div class="card">
+                    <h3>Application layer</h3>
+                    <p>
+                        FastAPI handles webhook routing, AI parsing, availability checks,
+                        duplicate protection and lifecycle flows.
+                    </p>
+                </div>
+                <div class="card">
+                    <h3>Operations layer</h3>
+                    <p>
+                        PostgreSQL stores source-of-truth records. Google Sheets provides
+                        the restaurant-facing operational view.
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <section id="demo">
+            <div class="section-header">
+                <div class="eyebrow">Demo scenarios</div>
+                <h2>What can be shown live.</h2>
+            </div>
+
+            <div class="scenario">
+                <div class="scenario-label">Create</div>
+                <div>
+                    <h3>Create a booking from a natural WhatsApp message</h3>
+                    <p>
+                        The system extracts booking details, assigns a table, creates a
+                        reservation code, updates Google Sheets, and replies to the
+                        customer.
+                    </p>
+                </div>
+            </div>
+
+            <div class="scenario">
+                <div class="scenario-label">Duplicate</div>
+                <div>
+                    <h3>Prevent duplicate customer-slot reservations</h3>
+                    <p>
+                        If the same customer requests the same date and time again, the
+                        system returns the existing reservation reference instead of
+                        creating a second booking.
+                    </p>
+                </div>
+            </div>
+
+            <div class="scenario">
+                <div class="scenario-label">Cancel</div>
+                <div>
+                    <h3>Cancel an active reservation</h3>
+                    <p>
+                        The reservation status changes to cancelled and the same Google
+                        Sheets row is updated.
+                    </p>
+                </div>
+            </div>
+
+            <div class="scenario">
+                <div class="scenario-label">Modify</div>
+                <div>
+                    <h3>Modify time or guest count</h3>
+                    <p>
+                        The system updates the existing reservation while keeping the same
+                        reservation code and internal reservation ID.
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <section id="limits">
+            <div class="section-header">
+                <div class="eyebrow">MVP boundaries</div>
+                <h2>Clear limitations, ready next steps.</h2>
+            </div>
+
+            <div class="grid-2">
+                <div class="card">
+                    <h3>Current MVP limitations</h3>
+                    <p>
+                        The live demo uses Twilio WhatsApp Sandbox and local backend
+                        tunneling. Production deployment, WhatsApp Business approval,
+                        onboarding and GDPR retention policy are future steps.
+                    </p>
+                </div>
+                <div class="card">
+                    <h3>Companion prototype</h3>
+                    <p>
+                        A separate Voice Booking Interface prototype demonstrates how the
+                        same booking workflow could later be exposed through a voice-based
+                        interaction layer.
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <footer class="footer">
+            AI Booking Agent v1.0.0 · Migration-ready MVP demo package.
+            Built to demonstrate a working restaurant reservation automation flow
+            with clear technical boundaries.
+        </footer>
+    </div>
+</body>
+
+</html>
